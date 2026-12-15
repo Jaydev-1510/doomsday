@@ -1,5 +1,7 @@
 <div align="center">
 
+![logo](/public/favicon.png)
+
 # DOOMSDAY
 
 **An unofficial fan site for _Avengers: Doomsday_.**
