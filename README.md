@@ -52,6 +52,10 @@ src/
 
 There's no easter egg here. Probably.
 
+## License
+
+This project is licensed under MIT License.
+
 ## Disclaimer
 
 Unofficial fan project, not affiliated with Marvel or Disney. All characters, names and logos belong to their respective owners. Not for commercial use.
