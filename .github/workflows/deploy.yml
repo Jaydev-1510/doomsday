@@ -32,6 +32,8 @@ jobs:
 
       - name: Build Astro
         run: bun run build
+        env:
+          PUBLIC_TRAILER_ID: ${{ vars.PUBLIC_TRAILER_ID }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
