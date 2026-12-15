@@ -1,0 +1,499 @@
+---
+import { Image } from "astro:assets";
+import Title from "../assets/images/title.png";
+
+interface Props {
+    /** YouTube video ID of the trailer (the part after v=). Falls back to PUBLIC_TRAILER_ID in .env */
+    trailerId?: string;
+}
+const trailerId =
+    Astro.props.trailerId ?? import.meta.env.PUBLIC_TRAILER_ID ?? "";
+const links = [
+    { href: "#stats", label: "The Numbers" },
+    { href: "#teams", label: "The Teams" },
+];
+---
+
+<nav
+    data-nav
+    data-scrolled="false"
+    class="fixed inset-x-0 top-0 z-100 flex items-center justify-between px-[5vw] pt-[env(safe-area-inset-top)]"
+    aria-label="Main"
+>
+    <a href="/" class="h-full py-4" aria-label="Avengers: Doomsday, home">
+        <Image
+            src={Title}
+            alt="Avengers: Doomsday"
+            loading="eager"
+            class="logo h-full w-auto"
+        />
+    </a>
+
+    <ul class="hidden items-center gap-10 md:flex">
+        {links.map((l) => (
+            <li>
+                <a
+                    href={l.href}
+                    class="link text-[13px] font-bold uppercase tracking-[.25em] text-white/70 transition-colors hover:text-white"
+                >
+                    {l.label}
+                </a>
+            </li>
+        ))}
+    </ul>
+
+    <button type="button" class="cta" data-trailer-open aria-haspopup="dialog">
+        <span class="cta-inner">
+            <span class="play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="size-3.5 fill-current">
+                    <path d="M8 5v14l11-7z" />
+                </svg>
+            </span>
+            <span class="label">Watch Trailer</span>
+        </span>
+    </button>
+
+    <span class="progress" aria-hidden="true"></span>
+</nav>
+
+<dialog
+    id="trailer"
+    data-id={trailerId}
+    aria-label="Avengers: Doomsday trailer"
+>
+    <div class="frame">
+        <button
+            type="button"
+            class="close"
+            data-trailer-close
+            aria-label="Close trailer"
+        >
+            <svg
+                viewBox="0 0 24 24"
+                class="size-5 fill-none stroke-current stroke-2"
+                aria-hidden="true"
+            >
+                <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+        </button>
+        <div class="screen" data-screen>
+            {!trailerId && <p class="soon">TRAILER INCOMING</p>}
+        </div>
+    </div>
+</dialog>
+
+<style>
+    @property --a {
+        syntax: "<angle>";
+        inherits: false;
+        initial-value: 0deg;
+    }
+
+    nav {
+        height: 120px;
+        transition:
+            height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+            background 0.45s,
+            backdrop-filter 0.45s,
+            box-shadow 0.45s;
+        background: linear-gradient(
+            to bottom,
+            #000 0%,
+            #000a 55%,
+            transparent 100%
+        );
+    }
+    nav[data-scrolled="true"] {
+        height: 72px;
+        background: #000000b8;
+        backdrop-filter: blur(14px) saturate(1.4);
+        box-shadow: 0 1px 0 #3dff8b33;
+    }
+    .logo {
+        transition: filter 0.4s;
+        filter: drop-shadow(0 0 10px #3dff8b22);
+    }
+    .logo:hover {
+        filter: drop-shadow(0 0 16px #3dff8b99);
+    }
+
+    .link {
+        position: relative;
+    }
+    .link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -6px;
+        height: 1px;
+        background: #3dff8b;
+        box-shadow: 0 0 8px #3dff8b;
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .link:hover::after {
+        transform: scaleX(1);
+        transform-origin: left;
+    }
+
+    .progress {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 2px;
+        width: 100%;
+        background: linear-gradient(90deg, #0b7a3e, #3dff8b, #fff);
+        box-shadow: 0 0 12px #3dff8b;
+        transform: scaleX(var(--p, 0));
+        transform-origin: left;
+    }
+
+    .cta {
+        position: relative;
+        isolation: isolate;
+        padding: 2px;
+        border-radius: 999px;
+        overflow: hidden;
+        cursor: pointer;
+        transform: translate(var(--tx, 0), var(--ty, 0));
+        transition:
+            transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+            box-shadow 0.3s;
+        box-shadow: 0 0 26px #3dff8b33;
+    }
+    .cta::before {
+        content: "";
+        position: absolute;
+        inset: -60%;
+        z-index: -2;
+        animation: spin 3.2s linear infinite;
+        background: conic-gradient(
+            from var(--a),
+            transparent 0 55%,
+            #0b7a3e 70%,
+            #3dff8b 88%,
+            #fff 100%
+        );
+    }
+    .cta:hover {
+        box-shadow: 0 0 44px #3dff8b88;
+    }
+    .cta:active {
+        scale: 0.97;
+    }
+    .cta:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 4px;
+    }
+    .cta-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 22px 9px 10px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: #050806;
+        transition:
+            background 0.35s,
+            color 0.35s;
+        color: #fff;
+    }
+    .cta-inner::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -60%;
+        width: 40%;
+        transform: skewX(-22deg);
+        background: linear-gradient(90deg, transparent, #ffffff55, transparent);
+        transition: left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .cta:hover .cta-inner {
+        background: linear-gradient(135deg, #3dff8b, #1fbf64);
+        color: #021a0c;
+    }
+    .cta:hover .cta-inner::after {
+        left: 130%;
+    }
+    .play {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #3dff8b;
+        color: #021a0c;
+        transition:
+            background 0.35s,
+            color 0.35s;
+    }
+    .play::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 1px solid #3dff8b;
+        animation: ping 2s ease-out infinite;
+    }
+    .cta:hover .play {
+        background: #021a0c;
+        color: #3dff8b;
+    }
+    .cta:hover .play::after {
+        border-color: #021a0c;
+    }
+    .label {
+        font-size: clamp(10px, 1.2vw, 13px);
+        font-weight: 800;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    dialog {
+        margin: auto;
+        padding: 0;
+        width: min(1100px, 92vw);
+        max-height: 92svh;
+        background: transparent;
+        border: 0;
+        overflow: visible;
+        color: #fff;
+    }
+    dialog::backdrop {
+        background: radial-gradient(
+            circle at 50% 40%,
+            #0b7a3e66,
+            #000000f0 70%
+        );
+        backdrop-filter: blur(10px);
+    }
+    dialog[open] {
+        animation: pop 0.5s cubic-bezier(0.2, 1.1, 0.3, 1);
+    }
+    dialog[open]::backdrop {
+        animation: fade 0.4s;
+    }
+    .frame {
+        position: relative;
+        padding: 10px;
+        background: #050806;
+        border: 1px solid #3dff8b55;
+        box-shadow:
+            0 0 80px #3dff8b44,
+            inset 0 0 40px #3dff8b11;
+    }
+    .frame::before,
+    .frame::after {
+        content: "";
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        border: 2px solid #3dff8b;
+        pointer-events: none;
+    }
+    .frame::before {
+        top: -6px;
+        left: -6px;
+        border-right: 0;
+        border-bottom: 0;
+    }
+    .frame::after {
+        bottom: -6px;
+        right: -6px;
+        border-left: 0;
+        border-top: 0;
+    }
+    .screen {
+        position: relative;
+        aspect-ratio: 16/9;
+        background: #000;
+    }
+    .screen :global(iframe) {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+    .soon {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        letter-spacing: 0.5em;
+        color: #3dff8b;
+        animation: flick 2.4s infinite;
+    }
+    .close {
+        position: absolute;
+        top: -52px;
+        right: 0;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid #ffffff44;
+        border-radius: 50%;
+        color: #fff;
+        background: #000a;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+    .close:hover {
+        border-color: #3dff8b;
+        color: #3dff8b;
+        rotate: 90deg;
+    }
+    :global(html:has(dialog[open])) {
+        overflow: hidden;
+    }
+
+    @keyframes spin {
+        to {
+            --a: 360deg;
+        }
+    }
+    @keyframes ping {
+        0% {
+            scale: 1;
+            opacity: 0.9;
+        }
+        100% {
+            scale: 1.9;
+            opacity: 0;
+        }
+    }
+    @keyframes pop {
+        from {
+            opacity: 0;
+            scale: 0.9;
+            translate: 0 24px;
+            filter: blur(8px);
+        }
+    }
+    @keyframes fade {
+        from {
+            opacity: 0;
+        }
+    }
+    @keyframes flick {
+        0%,
+        100% {
+            opacity: 1;
+        }
+        45% {
+            opacity: 0.35;
+        }
+        50% {
+            opacity: 1;
+        }
+        55% {
+            opacity: 0.5;
+        }
+    }
+    @media (max-width: 640px) {
+        nav {
+            height: 88px;
+        }
+        nav[data-scrolled="true"] {
+            height: 64px;
+        }
+        .cta-inner {
+            padding-right: 16px;
+        }
+        .label {
+            letter-spacing: 0.12em;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .cta::before,
+        .play::after,
+        .soon,
+        dialog[open],
+        dialog[open]::backdrop {
+            animation: none;
+        }
+        .cta,
+        nav,
+        .link::after {
+            transition: none;
+        }
+    }
+</style>
+
+<script>
+    const nav = document.querySelector<HTMLElement>("[data-nav]")!;
+    const bar = nav.querySelector<HTMLElement>(".progress")!;
+    const dlg = document.querySelector<HTMLDialogElement>("#trailer")!;
+    const screen = dlg.querySelector<HTMLElement>("[data-screen]")!;
+    const cta = nav.querySelector<HTMLElement>(".cta")!;
+
+    let queued = false;
+    const onScroll = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+            const y = scrollY,
+                max = document.documentElement.scrollHeight - innerHeight;
+            nav.dataset.scrolled = String(y > 40);
+            bar.style.setProperty(
+                "--p",
+                String(max > 0 ? Math.min(y / max, 1) : 0),
+            );
+            queued = false;
+        });
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    if (
+        matchMedia("(hover: hover)").matches &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+        cta.addEventListener("pointermove", (e) => {
+            const b = cta.getBoundingClientRect();
+            cta.style.setProperty(
+                "--tx",
+                `${((e.clientX - b.left) / b.width - 0.5) * 8}px`,
+            );
+            cta.style.setProperty(
+                "--ty",
+                `${((e.clientY - b.top) / b.height - 0.5) * 6}px`,
+            );
+        });
+        cta.addEventListener("pointerleave", () => {
+            cta.style.setProperty("--tx", "0px");
+            cta.style.setProperty("--ty", "0px");
+        });
+    }
+
+    const open = () => {
+        const id = dlg.dataset.id;
+        if (id && !screen.querySelector("iframe")) {
+            const f = document.createElement("iframe");
+            f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1`;
+            f.allow =
+                "autoplay; encrypted-media; picture-in-picture; fullscreen";
+            f.allowFullscreen = true;
+            f.title = "Avengers: Doomsday trailer";
+            screen.appendChild(f);
+        }
+        dlg.showModal();
+    };
+    const close = () => dlg.close();
+    nav.querySelector("[data-trailer-open]")!.addEventListener("click", open);
+    dlg.querySelector("[data-trailer-close]")!.addEventListener("click", close);
+    dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) close();
+    });
+    dlg.addEventListener("close", () =>
+        screen.querySelector("iframe")?.remove(),
+    );
+</script>

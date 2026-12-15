@@ -1,16 +1,44 @@
 ---
+import { Image } from "astro:assets";
+import BaseLayout from "../layouts/base.astro";
+import Countdown from "../components/Countdown.astro";
+import StatsStrip, { type Stat } from "../components/StatsStrip.astro";
+import Teams from "../components/Teams.astro";
+import doom from "../assets/images/doom.webp";
+
+const stats: Stat[] = [
+    {
+        label: "Total advance collection",
+        value: 500,
+        prefix: "$",
+        suffix: "+M",
+    },
+    { label: "Tickets sold", value: 47, suffix: "+M" },
+    { label: "Budget", value: 400, prefix: "$", suffix: "+M" },
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout
+    title="Avengers: Doomsday | Countdown"
+    description="Countdown to Avengers: Doomsday, with advance sales, tickets sold and budget."
+    image={doom.src}
+>
+    <main>
+        <header class="relative h-svh min-h-130 overflow-hidden">
+            <Image
+                src={doom}
+                alt="Doctor Doom in his armor"
+                widths={[640, 1024, 1600, 2400]}
+                sizes="100vw"
+                loading="eager"
+                fetchpriority="high"
+                class="h-full w-full object-cover"
+            />
+            <div class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black via-black/70 to-transparent pt-24">
+                <Countdown target="2026-12-18T00:00:00+05:30" />
+            </div>
+        </header>
+        <StatsStrip stats={stats} />
+        <Teams />
+    </main>
+</BaseLayout>

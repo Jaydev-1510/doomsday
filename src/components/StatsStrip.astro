@@ -1,0 +1,55 @@
+---
+export interface Stat {
+    label: string;
+    value: number;
+    prefix?: string;
+    suffix?: string;
+    decimals?: number;
+}
+interface Props {
+    stats: Stat[];
+    locale?: string;
+}
+const { stats, locale = "en-US" } = Astro.props;
+const fmt = (s: Stat) =>
+    new Intl.NumberFormat(locale, {
+        minimumFractionDigits: s.decimals ?? 0,
+        maximumFractionDigits: s.decimals ?? 0,
+    }).format(s.value);
+---
+
+<section
+    id="stats"
+    class="bg-black px-4 py-30 my-auto"
+    aria-label="Film statistics"
+>
+    <dl class="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-white/20 md:grid-cols-3 md:divide-x md:divide-y-0">
+        {stats.map((s) => (
+            <div class="px-6 py-8 text-center">
+                <dd class="order-1 text-stat font-medium leading-none tracking-[.06em] tabular-nums">
+                    {s.prefix && (
+                        <span class="align-top text-[.5em]">{s.prefix}</span>
+                    )}
+                    <span
+                        data-count={s.value}
+                        data-dec={s.decimals ?? 0}
+                        data-locale={locale}
+                    >
+                        {fmt(s)}
+                    </span>
+                    {s.suffix && (
+                        <span class="ml-1 text-[.5em]">{s.suffix}</span>
+                    )}
+                </dd>
+                <dt class="mt-3 text-label font-bold uppercase tracking-[.12em]">
+                    {s.label}
+                </dt>
+            </div>
+        ))}
+    </dl>
+</section>
+
+<script>
+    import { initCounters } from "../lib/counter";
+    initCounters();
+</script>

@@ -1,43 +1,55 @@
-# Astro Starter Kit: Minimal
+<div align="center">
 
-```sh
-bun create astro@latest -- --template minimal
+# DOOMSDAY
+
+**An unofficial fan site for _Avengers: Doomsday_.**
+Dark, green and a little bit dangerous. Doom is coming!
+
+</div>
+
+---
+
+## Tech Stack
+
+Only astro JS-TS and TW css hosted on cloudflare. Simple af.
+
+## Run it
+
+```bash
+bun install
+bun run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Build for production with `npm run build`.
 
-## 🚀 Project Structure
+## Make it yours
 
-Inside of your Astro project, you'll see the following folders and files:
+| What                          | Where                                                                 |
+| ----------------------------- | --------------------------------------------------------------------- |
+| Release date                  | `target` prop in `src/pages/index.astro`                              |
+| Stats                         | `stats` array in `src/pages/index.astro`                              |
+| Teams, taglines, cast, colors | `src/data/teams.ts`                                                   |
+| Team logos                    | `src/assets/logos/` (any SVG works, its shape becomes the shine mask) |
+| Trailer                       | `PUBLIC_TRAILER_ID` in `.env` (YouTube ID, see `.env.example`)        |
+| Tick sound                    | `public/sounds/clock-tick.mp3`                                        |
+| Site URL                      | `site` in `astro.config.mjs`                                          |
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+## Structure
+
+```
+src/
+├─ components/   Nav, Countdown, StatsStrip, Teams
+├─ data/         teams
+├─ lib/          ts modules
+├─ layouts/      base.astro
+├─ pages/        index.astro
+└─ assets/       images, logos
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Easter egg
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+There's no easter egg here. Probably.
 
-Any static assets, like images, can be placed in the `public/` directory.
+## Disclaimer
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `bun install`             | Installs dependencies                            |
-| `bun dev`             | Starts local dev server at `localhost:4321`      |
-| `bun build`           | Build your production site to `./dist/`          |
-| `bun preview`         | Preview your build locally, before deploying     |
-| `bun astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `bun astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Unofficial fan project, not affiliated with Marvel or Disney. All characters, names and logos belong to their respective owners. Not for commercial use.

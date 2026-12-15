@@ -1,0 +1,90 @@
+---
+interface Props {
+    target: string;
+    title?: string;
+    sound?: string;
+}
+const {
+    target,
+    title = "DOOMSDAY IS COMING",
+    sound = "sounds/clock-tick.mp3",
+} = Astro.props;
+const units = [
+    ["months", "Months"],
+    ["days", "Days"],
+    ["hours", "Hours"],
+    ["minutes", "Minutes"],
+    ["seconds", "Seconds"],
+] as const;
+const num =
+    "pl-[.14em] text-display font-medium leading-[1.1] tracking-[.14em] tabular-nums";
+---
+
+<section
+    data-countdown
+    data-target={target}
+    data-sound={sound || undefined}
+    class="px-4 py-6 text-center"
+    aria-labelledby="cd-title"
+>
+    <h2
+        id="cd-title"
+        class="mb-1.5 text-[clamp(28px,5vw,52px)] font-bold tracking-[.06em] text-doom"
+    >
+        {title}
+    </h2>
+    <time datetime={target} class="sr-only">
+        {target}
+    </time>
+    <p data-sr class="sr-only" role="status"></p>
+
+    <div
+        class="flex items-start justify-center gap-[clamp(8px,2vw,28px)]"
+        aria-hidden="true"
+    >
+        {units.map(([key, label], i) => (
+            <>
+                <div class="flex min-w-[clamp(70px,14vw,190px)] flex-col items-center">
+                    <span data-unit={key} class={num}>
+                        00
+                    </span>
+                    <span class="mt-2.5 text-label font-bold uppercase tracking-[.12em]">
+                        {label}
+                    </span>
+                </div>
+                {i < units.length - 1 && (
+                    <b class="text-display font-bold leading-[1.1]">:</b>
+                )}
+            </>
+        ))}
+    </div>
+
+    {sound && (
+        <button
+            type="button"
+            data-sound-toggle
+            aria-pressed="false"
+            class="group mt-6 inline-flex items-center gap-2 border border-white/30 px-4 py-2 text-[clamp(10px,1.2vw,13px)] font-bold uppercase tracking-[.2em] text-white/80 backdrop-blur transition hover:border-doom hover:text-doom aria-pressed:border-doom aria-pressed:text-doom aria-pressed:shadow-[0_0_20px_#3dff8b55]"
+        >
+            <svg
+                viewBox="0 0 24 24"
+                class="size-4 fill-none stroke-current stroke-2"
+                aria-hidden="true"
+            >
+                <path d="M4 9v6h4l5 4V5L8 9H4z" />
+                <path
+                    class="opacity-0 transition group-aria-pressed:opacity-100"
+                    d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"
+                />
+            </svg>
+            <span data-sound-label>Sound off</span>
+        </button>
+    )}
+</section>
+
+<script>
+    import { initCountdown } from "../lib/countdown";
+    document
+        .querySelectorAll<HTMLElement>("[data-countdown]")
+        .forEach(initCountdown);
+</script>
