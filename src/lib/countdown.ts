@@ -1,5 +1,9 @@
 export interface Parts {
-  months: number; days: number; hours: number; minutes: number; seconds: number;
+  months: number;
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
 }
 export const UNITS = ["months", "days", "hours", "minutes", "seconds"] as const;
 const ZERO: Parts = { months: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
@@ -44,7 +48,10 @@ export function initCountdown(root: HTMLElement): () => void {
   if (Number.isNaN(target.getTime())) return () => {};
 
   const cells = Object.fromEntries(
-    UNITS.map((u) => [u, root.querySelector<HTMLElement>(`[data-unit="${u}"]`)]),
+    UNITS.map((u) => [
+      u,
+      root.querySelector<HTMLElement>(`[data-unit="${u}"]`),
+    ]),
   ) as Record<(typeof UNITS)[number], HTMLElement | null>;
   const sr = root.querySelector<HTMLElement>("[data-sr]");
   let timer = 0;
@@ -74,7 +81,22 @@ export function initCountdown(root: HTMLElement): () => void {
   };
   btn?.addEventListener("click", onToggle);
 
+  const forceEnd = new URLSearchParams(location.search).has("doomed");
+
+  const finish = () => {
+    root.dataset.ended = "true";
+    if (sr) sr.textContent = "The Earth is doomed.";
+    if (soundOn) {
+      soundOn = false;
+      ticker?.disable();
+    }
+  };
+
   const render = () => {
+    if (forceEnd || Date.now() >= target.getTime()) {
+      finish();
+      return;
+    }
     const p = diffParts(new Date(), target);
     for (const u of UNITS) {
       const el = cells[u];

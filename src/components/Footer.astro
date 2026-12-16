@@ -1,0 +1,106 @@
+---
+const lines = ["You have reached Doomstadt.", "There is nowhere else to go."];
+let n = 0;
+---
+
+<footer
+    data-footer
+    class="relative overflow-hidden border-t border-white/10 bg-black px-6 pb-15 pt-16 text-center"
+>
+    <p class="mx-auto max-w-[60ch] text-xs leading-relaxed tracking-wide text-white/40">
+        Unofficial fan project, not affiliated with Marvel or Disney. All
+        characters, names and logos belong to their respective owners.
+    </p>
+
+    <div class="doomstadt" aria-live="polite">
+        {lines.map((line, li) => (
+            <p class:list={["dline", li === 1 && "second"]}>
+                {[...line].map((ch) => (
+                    <span class="ch" style={`--i:${n++}`}>
+                        {ch === " " ? "\u00A0" : ch}
+                    </span>
+                ))}
+            </p>
+        ))}
+    </div>
+
+    <span
+        data-sentinel
+        class="absolute inset-x-0 bottom-0 h-1"
+        aria-hidden="true"
+    ></span>
+</footer>
+
+<style>
+    .doomstadt {
+        margin-top: 3.5rem;
+        min-height: 6.5rem;
+    }
+    .dline {
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.28em;
+        font-size: clamp(12px, 2.2vw, 20px);
+        color: #27c461;
+        text-shadow: 0 0 18px #3dff8b88;
+    }
+    .second {
+        margin-top: 0.9rem;
+        color: #ffffffb3;
+        text-shadow: none;
+        letter-spacing: 0.22em;
+    }
+    .ch {
+        opacity: 0;
+        display: inline-block;
+    }
+    footer[data-reached="true"] .ch {
+        animation: type 0.08s forwards;
+        animation-delay: calc(var(--i) * 45ms);
+    }
+    footer[data-reached="true"] .dline:first-child::after {
+        content: "";
+        display: inline-block;
+        width: 0.6em;
+        height: 2px;
+        margin-left: 0.4em;
+        background: #3dff8b;
+        vertical-align: baseline;
+        animation: blink 1s steps(1) infinite 1.4s;
+    }
+    footer[data-reached="true"] {
+        box-shadow: inset 0 60px 120px -60px #0b7a3e66;
+        transition: box-shadow 2s;
+    }
+    @keyframes type {
+        from {
+            opacity: 0;
+            filter: blur(6px);
+        }
+        to {
+            opacity: 1;
+            filter: none;
+        }
+    }
+    @keyframes blink {
+        50% {
+            opacity: 0;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        footer[data-reached="true"] .ch {
+            animation: none;
+            opacity: 1;
+        }
+        footer .dline::after {
+            display: none;
+        }
+    }
+</style>
+
+<script>
+    import { initDoomstadt } from "../lib/easter-eggs";
+    const f = document.querySelector<HTMLElement>("[data-footer]");
+    const s = f?.querySelector<HTMLElement>("[data-sentinel]");
+    if (f && s) initDoomstadt(f, s);
+</script>

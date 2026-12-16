@@ -1,15 +1,17 @@
 ---
 import "../styles/global.css";
 import NavBar from "../components/NavBar.astro";
+import Footer from "../components/Footer.astro";
 
 interface Props {
     title: string;
     description: string;
     image?: string;
 }
-const { title, description, image } = Astro.props;
+const { title, description } = Astro.props;
 ---
 
+<!-- Doom does not make mistakes. Welcome to the Doomverse -->
 <!doctype html>
 <html lang="en">
     <head>
@@ -29,9 +31,13 @@ const { title, description, image } = Astro.props;
         <slot />
     </body>
     <footer class="relative w-full">
-        <div class="absolute bottom-0 text-center py-5 text-zinc-400 w-full">
-            This is an unofficial fan site, and Marvel and Disney own the
-            characters and logos.
+        <div class="absolute bottom-0 text-center py-5 text-zinc-400 w-full hover:text-[#ffd400] transition-colors duration-500 text-lg">
+            💛 RIP to sir Patrick Stewart and Chadwik Boseman 💛
         </div>
     </footer>
+    <Footer />
+    <script>
+        import { initTabTitle } from "../lib/easter-eggs";
+        initTabTitle();
+    </script>
 </html>

@@ -7,7 +7,7 @@ interface Props {
 const {
     target,
     title = "DOOMSDAY IS COMING",
-    sound = "sounds/clock-tick.mp3",
+    sound = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/sounds/clock-tick.mp3`,
 } = Astro.props;
 const units = [
     ["months", "Months"],
@@ -16,6 +16,8 @@ const units = [
     ["minutes", "Minutes"],
     ["seconds", "Seconds"],
 ] as const;
+const words = "THE EARTH IS DOOMED".split(" ");
+let n = 0;
 const num =
     "pl-[.14em] text-display font-medium leading-[1.1] tracking-[.14em] tabular-nums";
 ---
@@ -29,7 +31,7 @@ const num =
 >
     <h2
         id="cd-title"
-        class="mb-1.5 text-[clamp(28px,5vw,52px)] font-bold tracking-[.06em] text-doom"
+        class="live mb-1.5 text-[clamp(28px,5vw,52px)] font-bold tracking-[.06em]"
     >
         {title}
     </h2>
@@ -39,7 +41,7 @@ const num =
     <p data-sr class="sr-only" role="status"></p>
 
     <div
-        class="flex items-start justify-center gap-[clamp(8px,2vw,28px)]"
+        class="live flex items-start justify-center gap-[clamp(8px,2vw,28px)]"
         aria-hidden="true"
     >
         {units.map(([key, label], i) => (
@@ -48,7 +50,7 @@ const num =
                     <span data-unit={key} class={num}>
                         00
                     </span>
-                    <span class="mt-2.5 text-label font-bold uppercase tracking-[.12em]">
+                    <span class="mt-2.5 text-label font-bold uppercase tracking-[.12em] text-doom">
                         {label}
                     </span>
                 </div>
@@ -64,7 +66,7 @@ const num =
             type="button"
             data-sound-toggle
             aria-pressed="false"
-            class="group mt-6 inline-flex items-center gap-2 border border-white/30 px-4 py-2 text-[clamp(10px,1.2vw,13px)] font-bold uppercase tracking-[.2em] text-white/80 backdrop-blur transition hover:border-doom hover:text-doom aria-pressed:border-doom aria-pressed:text-doom aria-pressed:shadow-[0_0_20px_#3dff8b55]"
+            class="live group mt-6 inline-flex items-center gap-2 border border-white/30 px-4 py-2 text-[clamp(10px,1.2vw,13px)] font-bold uppercase tracking-[.2em] text-white/80 backdrop-blur transition hover:border-doom hover:text-doom aria-pressed:border-doom aria-pressed:text-doom aria-pressed:shadow-[0_0_20px_#3dff8b55]"
         >
             <svg
                 viewBox="0 0 24 24"
@@ -80,7 +82,134 @@ const num =
             <span data-sound-label>Sound off</span>
         </button>
     )}
+
+    <div class="final" aria-hidden="true">
+        <p class="final-text">
+            {words.map((w, wi) => (
+                <span class:list={["word", wi === words.length - 1 && "hot"]}>
+                    {[...w].map((ch) => (
+                        <span class="ch" style={`--i:${n++}`}>
+                            {ch}
+                        </span>
+                    ))}
+                </span>
+            ))}
+        </p>
+    </div>
 </section>
+
+<style>
+    .final {
+        display: none;
+    }
+    section[data-ended] .live {
+        display: none;
+    }
+    section[data-ended] .final {
+        display: grid;
+        place-items: center;
+        min-height: clamp(160px, 28vw, 300px);
+    }
+    section[data-ended] {
+        animation: shake 0.6s 0.2s;
+    }
+    section[data-ended]::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        background: #3dff8b;
+        pointer-events: none;
+        opacity: 0;
+        animation: flash 1.2s ease-out;
+    }
+    .final-text {
+        font-weight: 800;
+        text-transform: uppercase;
+        line-height: 1.05;
+        text-align: center;
+        font-size: clamp(34px, 8.5vw, 120px);
+        letter-spacing: 0.08em;
+    }
+    .word {
+        display: inline-block;
+        white-space: nowrap;
+        margin: 0 0.22em;
+    }
+    .ch {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(0.6em) scale(1.6);
+        filter: blur(14px);
+        animation: slam 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+        animation-delay: calc(var(--i) * 70ms + 0.25s);
+    }
+    .hot {
+        color: #3dff8b;
+        text-shadow:
+            0 0 30px #3dff8b,
+            0 0 80px #3dff8b88;
+    }
+    .hot .ch {
+        animation:
+            slam 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) forwards,
+            pulse 2.6s ease-in-out infinite;
+        animation-delay: calc(var(--i) * 70ms + 0.25s), 2.6s;
+    }
+    @keyframes slam {
+        60% {
+            transform: translateY(-0.04em) scale(0.98);
+            filter: blur(0);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+            filter: none;
+        }
+    }
+    @keyframes pulse {
+        50% {
+            text-shadow:
+                0 0 50px #3dff8b,
+                0 0 140px #3dff8bcc;
+        }
+    }
+    @keyframes flash {
+        0% {
+            opacity: 0.55;
+        }
+        100% {
+            opacity: 0;
+        }
+    }
+    @keyframes shake {
+        20% {
+            translate: -10px 4px;
+        }
+        40% {
+            translate: 9px -3px;
+        }
+        60% {
+            translate: -5px 2px;
+        }
+        80% {
+            translate: 3px 0;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        section[data-ended],
+        section[data-ended]::before {
+            animation: none;
+        }
+        .ch,
+        .hot .ch {
+            animation: none;
+            opacity: 1;
+            transform: none;
+            filter: none;
+        }
+    }
+</style>
 
 <script>
     import { initCountdown } from "../lib/countdown";
