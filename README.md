@@ -33,7 +33,6 @@ Build for production with `npm run build`.
 | Stats                         | `stats` array in `src/pages/index.astro`                              |
 | Teams, taglines, cast, colors | `src/data/teams.ts`                                                   |
 | Team logos                    | `src/assets/logos/` (any SVG works, its shape becomes the shine mask) |
-| Trailer                       | `PUBLIC_TRAILER_ID` in `.env` (YouTube ID, see `.env.example`)        |
 | Tick sound                    | `public/sounds/clock-tick.mp3`                                        |
 | Site URL                      | `site` in `astro.config.mjs`                                          |
 

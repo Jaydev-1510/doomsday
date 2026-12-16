@@ -3,11 +3,9 @@ import { Image } from "astro:assets";
 import Title from "../assets/images/title.png";
 
 interface Props {
-    /** YouTube video ID of the trailer (the part after v=). Falls back to PUBLIC_TRAILER_ID in .env */
     trailerId?: string;
 }
-const trailerId =
-    Astro.props.trailerId ?? import.meta.env.PUBLIC_TRAILER_ID ?? "";
+const trailerId = "Wb8Tq_HD4E8";
 const links = [
     { href: "#stats", label: "The Numbers" },
     { href: "#teams", label: "The Teams" },
